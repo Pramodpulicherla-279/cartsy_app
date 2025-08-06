@@ -14,8 +14,8 @@ import { useNavigation } from '@react-navigation/native';
 import { deepFreezeAndThrowOnMutationInDev } from 'react-native/types_generated/Libraries/ReactPrivate/ReactNativePrivateInterface';
 
 const { width } = Dimensions.get('window');
-const BaseUrl = 'http://192.168.0.147:8000'; // Update as needed
-
+const BaseUrl = 'http://192.168.0.147:8000'; 
+// const BaseUrl = 'https://ecommerce-backend-dtt2.onrender.com';
 const AgentOrders = () => {
   const navigation = useNavigation();
   const [orders, setOrders] = useState([]);
@@ -27,7 +27,7 @@ const AgentOrders = () => {
         const agentData = await AsyncStorage.getItem('agentData');
         const agentId = agentData ? JSON.parse(agentData).id : null;
         if (!agentId) return;
-        const response = await fetch(`${BaseUrl}/orders/agent/${agentId}`);
+        const response = await fetch(`${BaseUrl}/orders/agent/order-list/${agentId}`);
         const data = await response.json();
         setOrders(data.orders || []);
       } catch (error) {

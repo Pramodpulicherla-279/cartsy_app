@@ -134,7 +134,7 @@ const AgentLogin = ({ onLogin, onRegister }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a', // Dark background similar to your CSS
+    backgroundColor: '#fff', // Dark background similar to your CSS
   },
   keyboardAvoidingView: {
     flex: 1,
@@ -145,22 +145,22 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   formContainer: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#fff',
     borderRadius: 10,
     padding: 30,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    // shadowColor: '#000',
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 2,
+    // },
+    // shadowOpacity: 0.25,
+    // shadowRadius: 3.84,
+    // elevation: 5,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#333',
     textAlign: 'center',
     marginBottom: 30,
   },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   label: {
-    color: '#fff',
+    color: '#333',
     fontSize: 16,
     marginBottom: 8,
     fontWeight: '500',
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#444',
   },
   input: {
-    color: '#fff',
+    color: '#333',
     fontSize: 16,
     paddingVertical: 10,
     paddingHorizontal: 0,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   registerText: {
-    color: '#fff',
+    color: '#333',
     fontSize: 14,
     marginBottom: 10,
   },

@@ -22,6 +22,9 @@ import { Image } from 'react-native';
 // IMPORTANT: Keep your API key secure and do not commit it to version control.
 
 const BaseUrl = 'http://192.168.0.147:8000'; // Update as needed
+// const BaseUrl = 'https://ecommerce-backend-dtt2.onrender.com';
+
+const Maps_API_KEY = 'AIzaSyBPva9AbYGZlH_e4uC4tddqJRO6bRSRKVw';
 
 const { width, height } = Dimensions.get('window');
 
@@ -73,24 +76,42 @@ const AgentDashboard = () => {
   };
 
   // Deliver
-  const handleDeliver = () => {
-    if (!currentLocation || !selectedDestination) {
-      Alert.alert(
-        'Error',
-        'Please select a destination and ensure your location is available.',
-      );
-      return;
+const handleDeliver = async () => {
+  if (!currentLocation || !selectedDestination) {
+    Alert.alert(
+      'Error',
+      'Please select a destination and ensure your location is available.',
+    );
+    return;
+  }
+  const distance = getDistanceMeters(currentLocation, selectedDestination);
+  if (distance <= 60) {
+    try {
+      const token = await AsyncStorage.getItem('token'); // Use AsyncStorage
+      const res = await fetch(`${BaseUrl}/orders/${selectedOrderId}/deliver`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { "Authorization": `Bearer ${token}` } : {})
+        }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        Alert.alert('Success', 'Delivery successful!');
+        // Optionally refresh orders or update UI here
+      } else {
+        Alert.alert('Error', data.detail || 'Failed to mark as delivered.');
+      }
+    } catch (err) {
+      console.error('Deliver error:', err);
+      Alert.alert('Error', 'Error marking order as delivered.');
     }
-    const distance = getDistanceMeters(currentLocation, selectedDestination);
-    if (distance <= 20) {
-      Alert.alert('Success', 'Delivery successful!');
-      // Add delivery logic here
-    } else {
-      setShowDeliverPopup(true);
-    }
-  };
+  } else {
+    setShowDeliverPopup(true);
+  }
+};
 
-  // Distance calculation
+// Distance calculation
   function getDistanceMeters(loc1, loc2) {
     if (!loc1 || !loc2) return Infinity;
     const toRad = x => (x * Math.PI) / 180;
@@ -114,7 +135,7 @@ const AgentDashboard = () => {
         const agentData = await AsyncStorage.getItem('agentData');
         const agentId = agentData ? JSON.parse(agentData).id : null;
         if (!agentId) return;
-        const response = await fetch(`${BaseUrl}/orders/agent/${agentId}`);
+        const response = await fetch(`${BaseUrl}/orders/agent/map/${agentId}`);
         if (!response.ok)
           throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
@@ -252,6 +273,7 @@ const AgentDashboard = () => {
 
   // Marker press
   const handleMarkerPress = order => {
+    // setRoutes([]);
     const destination = {
       latitude: parseFloat(order.lat),
       longitude: parseFloat(order.lon),
@@ -269,7 +291,7 @@ const AgentDashboard = () => {
     try {
       // Add alternatives=true to get multiple routes
       const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${startLoc.latitude},${startLoc.longitude}&destination=${destinationLoc.latitude},${destinationLoc.longitude}&key=${Maps_API_KEY}&alternatives=true`;
-
+      
       const resp = await fetch(url);
       const respJson = await resp.json();
 
@@ -292,6 +314,8 @@ const AgentDashboard = () => {
         }
       } else {
         Alert.alert('Error', 'Could not find a route.');
+        console.log('Directions API response:', respJson);
+       
       }
     } catch (error) {
       console.error('Error fetching directions:', error);
